@@ -352,8 +352,9 @@ window (`MESA_VK_WSI_DEBUG=sw`). The score is the average frame rate.
 
 The Intel GPU runs every scene, even `clear`, at the same rate: the frame copy
 to the window limits it, so its rendering speed is far above 170 fps. The
-Kintex-7 is limited by its single 50 MHz shader core as well as the copy. Every
-scene renders correctly on it.
+Kintex-7 is limited by its single shader core as well as the copy. These scores
+were measured at its earlier 50 MHz clock; the current image runs at 66.7 MHz.
+Every scene renders correctly on it.
 
 ### Limits
 

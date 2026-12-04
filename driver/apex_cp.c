@@ -131,7 +131,7 @@
 
 /* A fence deadline missed without progress faults the queue. The default, 0,
  * is 10 s at the U50's 250 MHz GPU clock scaled to the image's clock
- * (CP_TIMEBASE), so the 50 MHz Kintex-7 gets 50 s. While the CP keeps issuing
+ * (CP_TIMEBASE), so the 66.7 MHz Kintex-7 gets 37.5 s. While the CP keeps issuing
  * work the deadline restarts, up to FENCE_PROGRESS_LIMIT deadlines. */
 static unsigned int apex_fence_timeout_ms;
 module_param_named(fence_timeout_ms, apex_fence_timeout_ms, uint, 0444);
@@ -842,7 +842,7 @@ static void cp_program(struct apex_cp *cp)
 	writel(upper_32_bits(cp->private_node.start), cp->bar0 + CP_PRIVATE_HIGH);
 	writel(0, cp->bar0 + CP_IRQ_MASK_LOW);
 	writel(0, cp->bar0 + CP_IRQ_MASK_HIGH);
-	/* The Kintex-7's one core at 50 MHz runs long fragment loops for tens of
+	/* The Kintex-7's one core at 66.7 MHz runs long fragment loops for tens of
 	 * seconds a wave; the progress-aware fence deadline still catches a hang. */
 	if (cp->profile == APEX_PROFILE_K7)
 		writel(U32_MAX, cp->bar0 + CP_WAVE_WATCHDOG);
