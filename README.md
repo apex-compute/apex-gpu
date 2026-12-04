@@ -268,7 +268,7 @@ vkcubepp --width 512 --height 512
 
 **vkmark**, a Vulkan benchmark: 13 scenes (vertex, texture, shading, 2D
 effects, desktop, cube, clear), each for 10 seconds, then a score (the average
-frames per second; about 3 on the Kintex-7 at its default 800x600):
+frames per second; about 4 on the Kintex-7 at its default 800x600):
 
 ```bash
 vkmark --winsys xcb -p fifo
@@ -295,8 +295,10 @@ Then check the card with the
 
 ## Gallery
 
-All rendered by the Apex GPU on the Kintex-7, recorded from the demos in
-[step 7](#7-run-vkcube) and [step 8](#8-run-more-demos).
+All rendered by the Apex GPU on the Kintex-7 at 66.7 MHz, recorded from the
+demos in [step 7](#7-run-vkcube) and [step 8](#8-run-more-demos). They play back
+in real time: vkcube runs at about 13 frames per second, the vkmark scenes at
+about 5-6.
 
 | vkcube | vkmark shading (Phong) | vkmark texture (16x anisotropy) |
 | :---: | :---: | :---: |
@@ -324,7 +326,7 @@ measured the frame rates.
 | Subgroup size | 32 | 32 |
 | Device extensions | 185 | 93 (all also on the Intel GPU) |
 | Core features (of 55) | 51 | 36 |
-| Timestamp period | 52.08 ns | 20 ns |
+| Timestamp period | 52.08 ns | 15 ns |
 | Host link | Integrated | PCIe Gen2 x4: 2 GB/s per direction raw, about 1.6 GB/s usable |
 
 ### vkmark
@@ -335,25 +337,25 @@ window (`MESA_VK_WSI_DEBUG=sw`). The score is the average frame rate.
 
 | Scene | Intel (fps) | Kintex-7 (fps) |
 | --- | ---: | ---: |
-| vertex, device-local | 171 | 4 |
-| vertex, host memory | 171 | 4 |
-| texture | 172 | 5 |
-| texture, 16x anisotropy | 171 | 4 |
-| shading, Gouraud | 170 | 4 |
-| shading, Blinn-Phong | 171 | 4 |
-| shading, Phong | 170 | 3 |
-| shading, cel | 170 | 3 |
-| effect2d, edge | 170 | 3 |
-| effect2d, blur | 167 | 1 |
-| desktop | 168 | 4 |
-| cube | 173 | 6 |
-| clear | 173 | 2 |
-| **Score** | **170** | **3** |
+| vertex, device-local | 171 | 6 |
+| vertex, host memory | 170 | 6 |
+| texture | 170 | 6 |
+| texture, 16x anisotropy | 170 | 5 |
+| shading, Gouraud | 169 | 6 |
+| shading, Blinn-Phong | 169 | 5 |
+| shading, Phong | 168 | 5 |
+| shading, cel | 169 | 4 |
+| effect2d, edge | 168 | 4 |
+| effect2d, blur | 164 | 2 |
+| desktop | 167 | 5 |
+| cube | 172 | 5 |
+| clear | 172 | 3 |
+| **Score** | **169** | **4** |
 
 The Intel GPU runs every scene, even `clear`, at the same rate: the frame copy
 to the window limits it, so its rendering speed is far above 170 fps. The
-Kintex-7 is limited by its single 50 MHz shader core as well as the copy. Every
-scene renders correctly on it.
+Kintex-7 is limited by its single 66.7 MHz shader core as well as the copy; at
+the earlier 50 MHz clock it scored 3. Every scene renders correctly on it.
 
 ### Limits
 
