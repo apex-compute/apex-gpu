@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Read-only APEX device and display status. Requires only Python's stdlib."""
+
+import argparse
+import datetime
+from pathlib import Path
+import sys
+
+
+def read(path):
+    try:
+        return path.read_text().strip()
+    except OSError:
+        return "N/A"
+
+
+# The driver's profile attribute is the image's BAR0 profile.
+BOARDS = {"2": "APEX U50", "3": "APEX KT7"}
+
+
+def snapshot(device):
+    bdf = device.name
+    gpu = dict(bdf=bdf, name=BOARDS.get(read(device / "profile"), "APEX GPU"), memory="N/A",
+               vblank="N/A", underflow="N/A", errors="N/A", display="N/A", note="")
+    speed = read(device / "current_link_speed").removesuffix(" PCIe")
+    width = read(device / "current_link_width")
+    gpu["link"] = f"{speed} x{width}" if width != "N/A" else "N/A"
+    outputs = []
+    for card in sorted((device / "drm").glob("card[0-9]*")):
+        for connector in sorted(card.glob(f"{card.name}-*")):
+            status = read(connector / "status")
+            enabled = read(connector / "enabled")
+            name = connector.name.removeprefix(card.name + "-")
+            outputs.append(f"{name}: {status}, {enabled}")
+            if enabled == "enabled":
+                gpu["display"] = "On"
+            elif enabled == "disabled" and gpu["display"] == "N/A":
+                gpu["display"] = "Off"
+    gpu["outputs"] = outputs or ["No DRM display connector"]
+    # BAR2 spans all of LOCAL memory.
+    try:
+        start, end, _ = (int(f, 16) for f in (device / "resource").read_text().splitlines()[2].split())
+        if end > start:
+            gpu["memory"] = f"{(end - start + 1) // (1024 * 1024)} MiB"
+    except (OSError, IndexError, ValueError):
+        pass
+    display = device / "display"
+    status = read(display / "status")
+    if status != "N/A":
+        gpu.update(display="On" if int(status, 16) & 2 else "Off",
+                   vblank=read(display / "vblank_count"),
+                   underflow=read(display / "underflow_lines"),
+                   errors=read(display / "read_errors"))
+    else:
+        gpu["note"] = "Display counters unavailable."
+    return gpu
+
+
+def render(gpus, timestamp):
+    widths = (25, 23, 23)
+    border = "+" + "+".join("-" * (width + 2) for width in widths) + "+"
+    outer = "+" + "-" * (len(border) - 2) + "+"
+
+    def cell(value, width):
+        # Keep redirected output and non-UTF-8 terminals identically aligned.
+        value = str(value).encode("ascii", "replace").decode()
+        value = "".join(c if c.isprintable() else " " for c in value)
+        if len(value) > width:
+            value = value[:width - 3] + "..."
+        return value.ljust(width)
+
+    def full(text):
+        return "| " + cell(text, len(border) - 4) + " |"
+
+    def row(*values):
+        return "| " + " | ".join(cell(v, w) for v, w in zip(values, widths)) + " |"
+
+    lines = [timestamp, outer, full("APEXGPU-SMI  |  Driver: apex_gpu"), border]
+    for index, gpu in enumerate(gpus):
+        lines += [row(f"GPU {index}  {gpu['name']}", f"PCI {gpu['bdf']}",
+                      f"Display: {gpu['display']}"),
+                  row(f"Memory total: {gpu['memory']}", f"Link: {gpu['link']}", ""),
+                  row(f"Vblank: {gpu['vblank']}", f"Underflow: {gpu['underflow']}",
+                      f"Read errors: {gpu['errors']}"), border]
+        lines += [full(output) for output in gpu["outputs"]]
+        if gpu["note"]:
+            lines.append(full(gpu["note"]))
+        lines.append(outer)
+    if not gpus:
+        lines += [full("No APEX GPUs bound to the apex_gpu driver."), outer]
+    return "\n".join(lines)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args()
+    devices = sorted(Path("/sys/bus/pci/drivers/apex_gpu").glob("????:??:??.?"))
+    print(render([snapshot(device) for device in devices],
+                 datetime.datetime.now().astimezone().strftime("%a %b %d %H:%M:%S %Y %Z")))
+    return 0 if devices else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
