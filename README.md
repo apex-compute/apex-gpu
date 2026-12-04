@@ -338,19 +338,19 @@ window (`MESA_VK_WSI_DEBUG=sw`). The score is the average frame rate.
 | Scene | Intel (fps) | Kintex-7 (fps) |
 | --- | ---: | ---: |
 | vertex, device-local | 171 | 6 |
-| vertex, host memory | 171 | 6 |
-| texture | 172 | 6 |
-| texture, 16x anisotropy | 171 | 5 |
-| shading, Gouraud | 170 | 6 |
-| shading, Blinn-Phong | 171 | 5 |
-| shading, Phong | 170 | 5 |
-| shading, cel | 170 | 4 |
-| effect2d, edge | 170 | 4 |
-| effect2d, blur | 167 | 2 |
-| desktop | 168 | 5 |
-| cube | 173 | 5 |
-| clear | 173 | 3 |
-| **Score** | **170** | **4** |
+| vertex, host memory | 170 | 6 |
+| texture | 170 | 6 |
+| texture, 16x anisotropy | 170 | 5 |
+| shading, Gouraud | 169 | 6 |
+| shading, Blinn-Phong | 169 | 5 |
+| shading, Phong | 168 | 5 |
+| shading, cel | 169 | 4 |
+| effect2d, edge | 168 | 4 |
+| effect2d, blur | 164 | 2 |
+| desktop | 167 | 5 |
+| cube | 172 | 5 |
+| clear | 172 | 3 |
+| **Score** | **169** | **4** |
 
 The Intel GPU runs every scene, even `clear`, at the same rate: the frame copy
 to the window limits it, so its rendering speed is far above 170 fps. The
