@@ -295,8 +295,10 @@ Then check the card with the
 
 ## Gallery
 
-All rendered by the Apex GPU on the Kintex-7, recorded from the demos in
-[step 7](#7-run-vkcube) and [step 8](#8-run-more-demos).
+All rendered by the Apex GPU on the Kintex-7 at 66.7 MHz, recorded from the
+demos in [step 7](#7-run-vkcube) and [step 8](#8-run-more-demos). They play back
+in real time: vkcube runs at about 13 frames per second, the vkmark scenes at
+about 5-6.
 
 | vkcube | vkmark shading (Phong) | vkmark texture (16x anisotropy) |
 | :---: | :---: | :---: |
