@@ -31,7 +31,7 @@ encrypted for the board's key.
 | --- | --- |
 | `image/` | GPU image for the board's flash |
 | `tools/` | `apex_flash.py`, which programs and boots the flash over PCIe |
-| `driver/` | Linux kernel driver (`apex_pci`) |
+| `driver/` | Linux kernel driver (`apex_pci`) and `apexgpu-smi`, a status tool |
 | `mesa/` | Vulkan driver source: Mesa from the `mesa-kintex7` branch of [apex-compute/mesa](https://github.com/apex-compute/mesa) (submodule) |
 | `requirements.txt` | Ubuntu packages for building and running the drivers |
 | `FLASH.md` | Booting and flashing the unified-engine and GPU images |
@@ -163,6 +163,31 @@ ls /dev/dri/renderD*
 > ```
 
 `insmod` loads the driver until the next reboot; repeat this step after one.
+
+Check the card with `apexgpu-smi`. It only reads the driver's sysfs files and
+needs nothing beyond Python 3:
+
+```bash
+sudo install -m 755 driver/apexgpu-smi /usr/local/bin/apexgpu-smi
+apexgpu-smi
+```
+
+```
++-------------------------------------------------------------------------------+
+| APEXGPU-SMI  |  Driver: apex_gpu                                              |
++---------------------------+-------------------------+-------------------------+
+| GPU 0  APEX KT7           | PCI 0000:82:00.0        | Display: N/A            |
+| Memory total: 2048 MiB    | Link: 5.0 GT/s x4       |                         |
+| Vblank: N/A               | Underflow: N/A          | Read errors: N/A        |
++---------------------------+-------------------------+-------------------------+
+| No DRM display connector                                                      |
+| Display counters unavailable.                                                 |
++-------------------------------------------------------------------------------+
+```
+
+The Kintex-7 image has no display output, so the display fields read `N/A`.
+`apexgpu-smi` exits with status 1 when no card is bound to the driver. Its
+tests run with `python3 -m unittest discover -s driver -p test_apexgpu_smi.py`.
 
 ### 4. Give Your User Access to the Card
 
