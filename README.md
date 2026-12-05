@@ -247,7 +247,7 @@ installed system-wide, so set it in every shell that runs Vulkan.
 
 `vkcube` draws a spinning textured cube. The card renders each frame and the
 CPU copies it to an X11 window (`MESA_VK_WSI_DEBUG=sw`), because the card has
-no display path to the X server. Expect about 9 frames per second at 512x512.
+no display path to the X server. Expect about 12 frames per second at 512x512.
 
 Without a display, render 300 frames into a virtual X server; it exits with
 status 0:
